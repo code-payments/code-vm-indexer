@@ -35,8 +35,8 @@ github.com/cockroachdb/apd v1.1.0 h1:3LFP3629v+1aKXU5Q37mxmRxX/pIu1nijXydLShEq5I
 github.com/cockroachdb/apd v1.1.0/go.mod h1:8Sl8LxpKi29FqWXR16WEFZRNSz3SoPzUzeMeY4+DwBQ=
 github.com/code-payments/ocp-protobuf-api v1.20.0 h1:x96x7/d/t+HsbfT6Se8d8HBzaQZzd+X5b/q2RwTVrHY=
 github.com/code-payments/ocp-protobuf-api v1.20.0/go.mod h1:tw6BooY5a8l6CtSZnKOruyKII0W04n89pcM4BizrgG8=
-github.com/code-payments/ocp-server v1.30.1-0.20261128164452-6694c7e3ede4 h1:h6Wb3l4ay2bQBAmiLO/Gbh3tb+aPqrxVK7Ln8L4hqOg=
-github.com/code-payments/ocp-server v1.30.1-0.20261128164452-6694c7e3ede4/go.mod h1:Cxlx8Gh35n/uPfWyvHYXA598DehLuuItrW4+r8u5bi8=
+github.com/code-payments/ocp-server v1.30.1-0.20261128175337-4cac76d17ff0 h1:481ZJcMPko7/wYYwRekOk0inif1wjcg+YvJehgRnxBU=
+github.com/code-payments/ocp-server v1.30.1-0.20261128175337-4cac76d17ff0/go.mod h1:Cxlx8Gh35n/uPfWyvHYXA598DehLuuItrW4+r8u5bi8=
 github.com/containerd/continuity v0.5.0 h1:7a85HZpCSs+1Zps0Ee3DPSuAWY+0SJM1JNM51nlEVDg=
 github.com/containerd/continuity v0.5.0/go.mod h1:/lNJvtJKUQStBzpVQ1+rasXO1LAWtUQssk28EZvJ3nE=
 github.com/containerd/errdefs v1.0.0 h1:tg5yIfIlQIrxYtu9ajqY42W3lpS19XqdxRQeEwYG8PI=

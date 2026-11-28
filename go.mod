@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	connectrpc.com/connect v1.21.1
-	github.com/code-payments/ocp-server v1.30.1-0.20261128164452-6694c7e3ede4
+	github.com/code-payments/ocp-server v1.30.1-0.20261128175337-4cac76d17ff0
 	github.com/envoyproxy/protoc-gen-validate v1.3.3
 	github.com/golang/protobuf v1.5.4
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0
