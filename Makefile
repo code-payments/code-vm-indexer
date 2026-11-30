@@ -3,6 +3,11 @@ GO_ARCH := $(shell go env GOARCH)
 
 GIT_BRANCH := $(shell git symbolic-ref -q --short HEAD || git describe --tags --exact-match)
 
+# -trimpath keeps the build machine's paths out of the binaries. -s -w drops the
+# symbol table and debugger data, about 30% of a binary's size; stack traces,
+# panics and pprof keep function names and line numbers.
+GO_FLAGS := -trimpath -ldflags="-s -w"
+
 .PHONY: all
 all: generate test
 
@@ -21,28 +26,29 @@ generate:
 
 .PHONY: build-rpc
 build-rpc:
-	@GOOS=$(GO_OS) GOARCH=$(GO_ARCH) CGO_ENABLED=0 go build -o build/$(GO_OS)-$(GO_ARCH)/rpc github.com/code-payments/code-vm-indexer/app/rpc
+	@GOOS=$(GO_OS) GOARCH=$(GO_ARCH) CGO_ENABLED=0 go build $(GO_FLAGS) -o build/$(GO_OS)-$(GO_ARCH)/rpc github.com/code-payments/code-vm-indexer/app/rpc
 
 .PHONY: build-geyser
 build-geyser:
-	@GOOS=$(GO_OS) GOARCH=$(GO_ARCH) CGO_ENABLED=0 go build -o build/$(GO_OS)-$(GO_ARCH)/geyser github.com/code-payments/code-vm-indexer/app/geyser
+	@GOOS=$(GO_OS) GOARCH=$(GO_ARCH) CGO_ENABLED=0 go build $(GO_FLAGS) -o build/$(GO_OS)-$(GO_ARCH)/geyser github.com/code-payments/code-vm-indexer/app/geyser
 
+# Images are multi-arch (amd64 and arm64): x86 and Graviton hosts deploy the same
+# tag and each pulls its own platform. Each image target builds its binary for
+# both architectures itself.
 .PHONY: build-rpc-image
-build-rpc-image: GO_OS := linux
-build-rpc-image: GO_ARCH := amd64
-build-rpc-image: build-rpc
-	@docker build -f Dockerfile.rpc --platform linux/amd64 -t code-vm-indexer-rpc-service:$(GIT_BRANCH) .
+build-rpc-image:
+	@$(MAKE) --no-print-directory build-rpc GO_OS=linux GO_ARCH=amd64
+	@$(MAKE) --no-print-directory build-rpc GO_OS=linux GO_ARCH=arm64
+	@docker build -f Dockerfile.rpc --platform linux/amd64,linux/arm64 -t code-vm-indexer-rpc-service:$(GIT_BRANCH) .
 
 .PHONY: build-geyser-image
-build-geyser-image: GO_OS := linux
-build-geyser-image: GO_ARCH := amd64
-build-geyser-image: build-geyser
-	@docker build -f Dockerfile.geyser --platform linux/amd64 -t code-vm-indexer-geyser-service:$(GIT_BRANCH) .
+build-geyser-image:
+	@$(MAKE) --no-print-directory build-geyser GO_OS=linux GO_ARCH=amd64
+	@$(MAKE) --no-print-directory build-geyser GO_OS=linux GO_ARCH=arm64
+	@docker build -f Dockerfile.geyser --platform linux/amd64,linux/arm64 -t code-vm-indexer-geyser-service:$(GIT_BRANCH) .
 
 .PHONY: run-rpc
-run-rpc: GO_OS := linux
-run-rpc: GO_ARCH := amd64
-run-rpc: build-rpc build-rpc-image
+run-rpc: build-rpc-image
 	@docker run \
 		--rm \
 		-e APP_NAME=code-vm-indexer-rpc-service \
@@ -59,9 +65,7 @@ run-rpc: build-rpc build-rpc-image
 		code-vm-indexer-rpc-service:$(GIT_BRANCH)
 
 .PHONY: run-geyser
-run-geyser: GO_OS := linux
-run-geyser: GO_ARCH := amd64
-run-geyser: build-geyser build-geyser-image
+run-geyser: build-geyser-image
 	@docker run \
 		--rm \
 		-e APP_NAME=code-vm-indexer-geyser-service \
