@@ -32,20 +32,15 @@ build-rpc:
 build-geyser:
 	@GOOS=$(GO_OS) GOARCH=$(GO_ARCH) CGO_ENABLED=0 go build $(GO_FLAGS) -o build/$(GO_OS)-$(GO_ARCH)/geyser github.com/code-payments/code-vm-indexer/app/geyser
 
-# Images are multi-arch (amd64 and arm64): x86 and Graviton hosts deploy the same
-# tag and each pulls its own platform. Each image target builds its binary for
-# both architectures itself.
 .PHONY: build-rpc-image
 build-rpc-image:
-	@$(MAKE) --no-print-directory build-rpc GO_OS=linux GO_ARCH=amd64
 	@$(MAKE) --no-print-directory build-rpc GO_OS=linux GO_ARCH=arm64
-	@docker build -f Dockerfile.rpc --platform linux/amd64,linux/arm64 -t code-vm-indexer-rpc-service:$(GIT_BRANCH) .
+	@docker build -f Dockerfile.rpc --platform linux/arm64 -t code-vm-indexer-rpc-service:$(GIT_BRANCH) .
 
 .PHONY: build-geyser-image
 build-geyser-image:
-	@$(MAKE) --no-print-directory build-geyser GO_OS=linux GO_ARCH=amd64
 	@$(MAKE) --no-print-directory build-geyser GO_OS=linux GO_ARCH=arm64
-	@docker build -f Dockerfile.geyser --platform linux/amd64,linux/arm64 -t code-vm-indexer-geyser-service:$(GIT_BRANCH) .
+	@docker build -f Dockerfile.geyser --platform linux/arm64 -t code-vm-indexer-geyser-service:$(GIT_BRANCH) .
 
 .PHONY: run-rpc
 run-rpc: build-rpc-image
